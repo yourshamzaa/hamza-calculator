@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hamza Calculator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Orbitron', sans-serif;
+      height: 100vh;
+      background: black;
+    }
+
+    canvas#stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+    }
+
+    .calculator {
+      position: relative;
+      z-index: 1;
+      background: rgba(0,0,0,0.7);
+      border: 2px solid #ff00cc;
+      border-radius: 25px;
+      padding: 25px;
+      box-shadow: 0 0 40px #ff00cc;
+      width: 330px;
+      margin: auto;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #ff00cc;
+      text-shadow: 0 0 20px #ff00cc;
+    }
+
+    input {
+      width: 100%;
+      height: 65px;
+      background: black;
+      border: 2px solid #ff00cc;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      font-size: 26px;
+      text-align: right;
+      padding-right: 10px;
+      color: #ff66ff;
+      box-shadow: 0 0 20px #ff00cc inset;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      height: 60px;
+      border: none;
+      border-radius: 15px;
+      font-size: 20px;
+      cursor: pointer;
+      background: black;
+      color: #ff00cc;
+      border: 2px solid #ff00cc;
+      transition: 0.25s;
+      box-shadow: 0 0 15px #ff00cc;
+    }
+
+    button:hover {
+      background: #ff00cc;
+      color: black;
+      transform: scale(1.1);
+      box-shadow: 0 0 35px #ff00cc;
+    }
+
+    .equal {
+      grid-column: span 2;
+      background: #ff00cc;
+      color: black;
+    }
+
+    .equal:hover {
+      background: #ff66ff;
+      color: black;
+    }
+  </style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<div class="calculator">
+  <h2>💖 Hamza Calculator 💖</h2>
+  <input type="text" id="result" disabled>
+
+  <div class="buttons">
+    <button onclick="playClick(); clearResult()">C</button>
+    <button onclick="playClick(); deleteLast()">←</button>
+    <button onclick="playClick(); appendValue('/')">/</button>
+    <button onclick="playClick(); appendValue('*')">*</button>
+
+    <button onclick="playClick(); appendValue('7')">7</button>
+    <button onclick="playClick(); appendValue('8')">8</button>
+    <button onclick="playClick(); appendValue('9')">9</button>
+    <button onclick="playClick(); appendValue('-')">-</button>
+
+    <button onclick="playClick(); appendValue('4')">4</button>
+    <button onclick="playClick(); appendValue('5')">5</button>
+    <button onclick="playClick(); appendValue('6')">6</button>
+    <button onclick="playClick(); appendValue('+')">+</button>
+
+    <button onclick="playClick(); appendValue('1')">1</button>
+    <button onclick="playClick(); appendValue('2')">2</button>
+    <button onclick="playClick(); appendValue('3')">3</button>
+    <button class="equal" onclick="playDing(); calculate()">=</button>
+
+    <button style="grid-column: span 2;" onclick="playClick(); appendValue('0')">0</button>
+    <button onclick="playClick(); appendValue('.')">.</button>
+  </div>
+</div>
+
+<script>
+  // 🔊 Sound effects
+  let clickSound = new Audio("https://www.soundjay.com/button/sounds/button-16.mp3");
+  let dingSound = new Audio("https://www.soundjay.com/button/sounds/button-3.mp3");
+
+  function playClick() { clickSound.currentTime=0; clickSound.play(); }
+  function playDing() { dingSound.currentTime=0; dingSound.play(); }
+
+  function appendValue(value) { document.getElementById("result").value += value; }
+  function clearResult() { document.getElementById("result").value = ""; }
+  function deleteLast() { 
+    let current = document.getElementById("result").value; 
+    document.getElementById("result").value = current.slice(0,-1);
+  }
+  function calculate() { 
+    try { document.getElementById("result").value = eval(document.getElementById("result").value); } 
+    catch { alert("Invalid Expression"); } 
+  }
+
+  document.addEventListener("keydown", function(event){
+    let key = event.key;
+    if(!isNaN(key)||["+","-","*","/", "."].includes(key)){ appendValue(key); playClick(); }
+    else if(key==="Enter"){ calculate(); playDing(); }
+    else if(key==="Backspace"){ deleteLast(); playClick(); }
+    else if(key==="Escape"){ clearResult(); playClick(); }
+  });
+
+  // 🌌 Animated Stars
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  const numStars = 150;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  for(let i=0;i<numStars;i++){
+    stars.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      r: Math.random()*2+1,
+      dx: (Math.random()-0.5)*0.5,
+      dy: (Math.random()-0.5)*0.5
+    });
+  }
+
+  function drawStars(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(let star of stars){
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.r, 0, Math.PI*2);
+      ctx.fillStyle = '#ff00cc';
+      ctx.fill();
+      star.x += star.dx;
+      star.y += star.dy;
+      if(star.x<0) star.x=canvas.width;
+      if(star.x>canvas.width) star.x=0;
+      if(star.y<0) star.y=canvas.height;
+      if(star.y>canvas.height) star.y=0;
+    }
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+
+  window.addEventListener('resize', ()=>{
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+
+</body>
+</html>
